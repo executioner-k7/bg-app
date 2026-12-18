@@ -193,12 +193,12 @@ export default function NavBar() {
   const markdown = language === "markdown";
   const [desktop, setDesktop] = useState(false);
 
-  // useEffect(() => {
-  //   setDesktop(!!window.desktop);
-  // }, []);
   useEffect(() => {
-    setDesktop(true);
+    setDesktop(!!window.desktop);
   }, []);
+  // useEffect(() => {
+  //   setDesktop(true);
+  // }, []);
 
   return (
     <nav className="relative z-50 flex items-center justify-between px-5 py-2">
