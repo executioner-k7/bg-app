@@ -3,9 +3,9 @@
 import { createContext, useContext, useState } from "react";
 
 export const languages = [
-  { label: "JavaScript", value: "javascript" },
-  { label: "Python", value: "python" },
-  { label: "TypeScript", value: "typescript" },
+  { label: "JS", value: "javascript" },
+  { label: "PY", value: "python" },
+  { label: "TS", value: "typescript" },
   { label: "HTML", value: "html" },
   { label: "CSS", value: "css" },
   { label: "JSON", value: "json" },
@@ -14,15 +14,17 @@ export const languages = [
   { label: "C++", value: "cpp" },
   { label: "C#", value: "csharp" },
   { label: "SQL", value: "sql" },
+  { label: "MD", value: "markdown" },
 ];
 
 const LanguageContext = createContext(null);
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState("javascript");
+  const [preview, setPreview] = useState(false);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage }}>
+    <LanguageContext.Provider value={{ language, setLanguage, preview, setPreview }}>
       {children}
     </LanguageContext.Provider>
   );

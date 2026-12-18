@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, screen } = require("electron");
+const { app, BrowserWindow, globalShortcut, ipcMain, screen, session, systemPreferences } = require("electron");
 const path = require("path");
 
 let mainWindow;
@@ -26,16 +26,13 @@ function toggleWindow() {
   showWindow();
 }
 
-if (process.platform === "darwin") {
-  app.setActivationPolicy("accessory");
-}
-
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
     show: false,
     backgroundColor: "#0a0a0a",
+    opacity: 1,
     skipTaskbar: true,
 
     webPreferences: {
@@ -56,6 +53,7 @@ function createWindow() {
     }
   });
   mainWindow.loadURL("http://127.0.0.1:3002");
+  // mainWindow.webContents.openDevTools({ mode: "right" });
   mainWindow.setContentProtection(true);
   if (process.platform === "darwin") {
     mainWindow.setHiddenInMissionControl(true);
@@ -65,7 +63,32 @@ function createWindow() {
 }
 
 
-app.whenReady().then(() => {
+ipcMain.on("window:set-opacity", (event, value) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  const opacity = Math.min(1, Math.max(0.15, Number(value)));
+  if (win && Number.isFinite(opacity)) win.setOpacity(opacity);
+});
+
+function allowMicrophone(_webContents, permission) {
+  return permission === "media" || permission === "microphone" || permission === "audioCapture";
+}
+
+app.whenReady().then(async () => {
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission) =>
+    allowMicrophone(null, permission),
+  );
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => {
+    callback(allowMicrophone(null, permission));
+  });
+
+  if (process.platform === "darwin") {
+    const granted = await systemPreferences.askForMediaAccess("microphone");
+    if (!granted) {
+      console.error("Microphone access denied. Turn on Electron under System Settings → Privacy & Security → Microphone, then restart.");
+    }
+    app.setActivationPolicy("accessory");
+  }
+
   createWindow();
   const shortcut =
     process.platform === "darwin"

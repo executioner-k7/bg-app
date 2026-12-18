@@ -1,10 +1,12 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import { LanguageProvider } from "@/components/LanguageContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SocketProvider } from "@/lib/socket";
 import { ScreenShareProvider } from "@/components/ScreenShare";
+import { LiveProvider } from "@/components/LiveMode";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,15 +30,17 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="flex h-full flex-col overflow-hidden bg-background text-foreground [filter:brightness(var(--window-brightness,1))]">
         <ThemeProvider>
           <SocketProvider>
             <ScreenShareProvider>
             <LanguageProvider>
-              <div className="sticky top-0 z-50">
+            <LiveProvider>
+              <div className="z-50 shrink-0 bg-background">
                 <NavBar />
               </div>
-              {children}
+              <div className="min-h-0 flex-1">{children}</div>
+            </LiveProvider>
             </LanguageProvider>
             </ScreenShareProvider>
           </SocketProvider>
